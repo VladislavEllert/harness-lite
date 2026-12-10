@@ -20,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/VladislavEllert/harness-lite/main/i
 
 Потом `cd ~/gitrepos/my-project && claude` и `/kickoff` — агент расспросит о проекте и заполнит память.
 
-Обновить скиллы и хуки до свежей версии (память и AGENTS.md не трогаются):
+Обновить скиллы и хуки до свежей версии. Память и AGENTS.md не трогаются; скиллы, которые убрали из harness-lite, удаляются, а твои собственные остаются:
 
 ```bash
 ./install.sh ~/gitrepos/my-project --update
@@ -42,7 +42,7 @@ CLAUDE.md              # @AGENTS.md — тот же файл читают Claude
 .claude/
   settings.json        # подключение хуков (свои настройки дописываются, не затираются)
   hooks/               # session-start, guard-bash, guard-secrets
-  skills/              # kickoff, mb-update, final-check, plain-writing, transcribe
+  skills/              # kickoff, mb-update, mb-defrag, final-check, slovo, transcribe
 ```
 
 ### Скиллы
@@ -51,8 +51,9 @@ CLAUDE.md              # @AGENTS.md — тот же файл читают Claude
 |---|---|
 | `/kickoff` | Первая настройка: цель, пользователи, признак готовности, стек → AGENTS.md и memory bank |
 | `/mb-update` | Обновить память по итогам работы |
+| `/mb-defrag` | Раз в неделю-две привести память в соответствие с кодом и схлопнуть поправки |
 | `/final-check` | Одна проверка законченной задачи по признакам готовности: тесты, сборка, запуск |
-| `/plain-writing` | Тексты для людей без канцелярита и штампов |
+| `/slovo` | Писать и редактировать тексты на русском без канцелярита и штампов |
 | `/transcribe` | Локальная транскрибация записи встречи с разметкой спикеров (mlx-whisper + FluidAudio на Apple Silicon) |
 
 ### Хуки
@@ -65,6 +66,6 @@ CLAUDE.md              # @AGENTS.md — тот же файл читают Claude
 
 Правила, одинаковые для всех проектов (язык общения, стиль работы), держите в `~/.claude/CLAUDE.md`, а не в каждом репозитории. В `AGENTS.md` проекта — только то, что специфично для него.
 
-## Лицензия
+## Лицензия и авторство
 
-MIT
+MIT. Скиллы `transcribe` и `slovo` взяты, а `mb-defrag` адаптирован из [ayusavin/skills](https://github.com/ayusavin/skills) Арсения Савина (MIT) — подробности в [NOTICE.md](NOTICE.md). Ещё его скиллы ставятся как плагины Claude Code: `/plugin marketplace add ayusavin/skills`.

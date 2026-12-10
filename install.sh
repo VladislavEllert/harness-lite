@@ -72,9 +72,20 @@ PY
 done
 
 # Файлы harness-lite
+MANIFEST="$TARGET/.claude/harness-lite.files"
+NEW_MANIFEST="$(cd "$TPL" && find .claude -type f ! -name settings.json ! -name '.DS_Store' ! -name '*.pyc' | sed 's|^\./||' | sort)"
+removed=0
+# При --update убираем файлы, которые раньше ставил harness-lite, а теперь их в шаблоне нет.
+if [ "$UPDATE" = 1 ] && [ -f "$MANIFEST" ]; then
+  while read -r f; do
+    [ -n "$f" ] && [ -f "$TARGET/$f" ] && { rm -f "$TARGET/$f"; removed=$((removed+1)); }
+  done < <(comm -23 <(sort "$MANIFEST") <(echo "$NEW_MANIFEST"))
+  find "$TARGET/.claude/skills" "$TARGET/.claude/hooks" -type d -empty -delete 2>/dev/null || true
+fi
 while read -r f; do
   place "$f" managed
-done < <(cd "$TPL" && find .claude -type f ! -name settings.json ! -name '.DS_Store' ! -name '*.pyc')
+done <<< "$NEW_MANIFEST"
+echo "$NEW_MANIFEST" > "$MANIFEST"
 chmod +x "$TARGET"/.claude/hooks/*.py "$TARGET"/.claude/skills/transcribe/scripts/*.sh 2>/dev/null || true
 
 # settings.json: дописываем наши хуки, не трогая остальное
@@ -106,6 +117,6 @@ if [ -f "$TARGET/CLAUDE.md" ] && ! grep -q '@AGENTS.md' "$TARGET/CLAUDE.md"; the
   echo "  ! CLAUDE.md уже был и не подключает AGENTS.md — добавь в него строку @AGENTS.md"
 fi
 
-echo "  создано: $created, обновлено: $updated, оставлено как есть: $kept"
+echo "  создано: $created, обновлено: $updated, удалено: $removed, оставлено как есть: $kept"
 echo
 echo "Дальше: cd \"$TARGET\" && claude, затем /kickoff"
